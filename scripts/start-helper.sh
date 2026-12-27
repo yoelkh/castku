@@ -10,11 +10,14 @@ if ! "$ADB" get-state >/dev/null 2>&1; then
 fi
 
 # Everything runs on the phone in one shell: find the installed APK and launch the helper from it.
-"$ADB" shell 'pkill -f "[H]elperMain"; APK=$(pm path com.xcast.display | cut -d: -f2)
+"$ADB" shell 'APK=$(pm path com.xcast.display | cut -d: -f2)
 if [ -z "$APK" ]; then echo "CastKu is not installed on the phone."; exit 1; fi
 CLASSPATH=$APK setsid app_process / com.xcast.helper.HelperMain --app com.xcast.display \
   </dev/null >/data/local/tmp/xcast-helper.log 2>&1 &
 sleep 2; head -3 /data/local/tmp/xcast-helper.log'
+
+# Stop any old helper in its own shell, so pkill cannot match the launch command.
+"$ADB" shell "pkill -f '[H]elperMain'" || true
 
 echo
 echo 'Helper started. Open CastKu on the phone and tap "Aktifkan".'
